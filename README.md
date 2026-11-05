@@ -19,9 +19,9 @@ Docker 기본 개념부터 실습, 실제 프로젝트 배포까지
 | No | Topic | Status |
 |---|---|---|
 | 01 | Docker Environment | Completed |
-| 02 | Docker Basic Commands | In Progress |
-| 03 | Docker Image & Container | Planned |
-| 04 | Docker Network | Planned |
+| 02 | Docker Basic Commands | Completed |
+| 03 | Docker Image & Container | Completed |
+| 04 | Docker Network | In Progress |
 | 05 | Docker Volume | Planned |
 | 06 | Docker Compose | Planned |
 | 07 | Nginx | Planned |
