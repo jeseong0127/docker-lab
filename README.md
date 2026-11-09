@@ -22,8 +22,8 @@ Docker 기본 개념부터 실습, 실제 프로젝트 배포까지
 | 02 | Docker Basic Commands | Completed |
 | 03 | Docker Image & Container | Completed |
 | 04 | Docker Network | Completed |
-| 05 | Docker Volume | In Progress |
-| 06 | Docker Compose | Planned |
+| 05 | Docker Volume | Completed |
+| 06 | Docker Compose | In Progress |
 | 07 | Nginx | Planned |
 | 08 | Spring Boot | Planned |
 | 09 | Next.js | Planned |
