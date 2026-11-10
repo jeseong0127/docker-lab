@@ -1,0 +1,13 @@
+services:
+  proxy:
+    image: nginx:1.27
+    ports:
+      - "8090:80"
+    volumes:
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+      - ./html:/usr/share/nginx/html:ro
+    depends_on:
+      - app
+
+  app:
+    image: traefik/whoami:v1.10
