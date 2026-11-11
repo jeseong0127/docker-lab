@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <title>Docker Lab - Spring Boot</title>
+</head>
+<body>
+  <h1>Hello Spring Boot</h1>
+  <p>Nginx가 이 페이지를 제공하고, <code>/api/</code> 요청은 Spring Boot로 전달됩니다.</p>
+
+  <form id="member-form">
+    <input id="name" placeholder="이름" required>
+    <button type="submit">추가</button>
+  </form>
+
+  <ul id="members"></ul>
+
+  <script>
+    const list = document.getElementById('members');
+    const form = document.getElementById('member-form');
+    const nameInput = document.getElementById('name');
+
+    async function loadMembers() {
+      const response = await fetch('/api/members');
+      const members = await response.json();
+      list.innerHTML = '';
+      members.forEach((member) => {
+        const item = document.createElement('li');
+        item.textContent = `${member.id}. ${member.name}`;
+        list.appendChild(item);
+      });
+    }
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      await fetch('/api/members', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: nameInput.value })
+      });
+      nameInput.value = '';
+      loadMembers();
+    });
+
+    loadMembers();
+  </script>
+</body>
+</html>

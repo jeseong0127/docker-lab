@@ -1,0 +1,18 @@
+spring:
+  application:
+    name: docker-lab-app
+
+  datasource:
+    url: jdbc:mariadb://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:testdb}
+    username: ${DB_USERNAME:app}
+    password: ${DB_PASSWORD:}
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+
+server:
+  port: 8080
+  # Nginx가 보내는 X-Forwarded-* 헤더를 요청 정보에 반영
+  forward-headers-strategy: framework
