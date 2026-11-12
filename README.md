@@ -25,8 +25,8 @@ Docker 기본 개념부터 실습, 실제 프로젝트 배포까지
 | 05 | Docker Volume | Completed |
 | 06 | Docker Compose | Completed |
 | 07 | Nginx | Completed |
-| 08 | Spring Boot | In Progress |
-| 09 | Next.js | Planned |
+| 08 | Spring Boot | Completed |
+| 09 | Next.js | In Progress |
 | 10 | AWS EC2 Deployment | Planned |
 
 ## Directory Structure
