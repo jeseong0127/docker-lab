@@ -1,0 +1,52 @@
+services:
+  proxy:
+    image: nginx:1.27
+    ports:
+      - "8092:80"
+    volumes:
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+    depends_on:
+      - web
+      - app
+
+  web:
+    build: ./web
+    image: docker-lab-web:0.0.1
+    environment:
+      # 서버(컨테이너)에서 Spring Boot를 호출할 때 사용하는 내부 주소
+      API_INTERNAL_URL: http://app:8080
+    depends_on:
+      - app
+
+  app:
+    # 08장에서 만든 Spring Boot 프로젝트를 그대로 사용
+    build: ../08-spring-boot/app
+    image: docker-lab-app:0.0.1
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_NAME: ${MARIADB_DATABASE}
+      DB_USERNAME: ${MARIADB_USER}
+      DB_PASSWORD: ${MARIADB_PASSWORD}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mariadb:11
+    environment:
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD}
+      MARIADB_DATABASE: ${MARIADB_DATABASE}
+      MARIADB_USER: ${MARIADB_USER}
+      MARIADB_PASSWORD: ${MARIADB_PASSWORD}
+    volumes:
+      - mariadb-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+volumes:
+  mariadb-data:
