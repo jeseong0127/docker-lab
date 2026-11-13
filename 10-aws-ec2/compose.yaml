@@ -1,0 +1,75 @@
+# 모든 서비스에 공통으로 적용할 로그 설정 (로그 파일이 디스크를 가득 채우지 않도록 제한)
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  proxy:
+    image: nginx:1.27
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+      - ./certbot/www:/var/www/certbot:ro
+      - ./certbot/conf:/etc/letsencrypt:ro
+    depends_on:
+      - web
+      - app
+    logging: *default-logging
+
+  web:
+    # PC에서 빌드하여 Docker Hub에 올린 이미지 사용
+    image: ${DOCKERHUB_USERNAME}/docker-lab-web:${IMAGE_TAG}
+    restart: unless-stopped
+    environment:
+      API_INTERNAL_URL: http://app:8080
+    depends_on:
+      - app
+    logging: *default-logging
+
+  app:
+    image: ${DOCKERHUB_USERNAME}/docker-lab-app:${IMAGE_TAG}
+    restart: unless-stopped
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_NAME: ${MARIADB_DATABASE}
+      DB_USERNAME: ${MARIADB_USER}
+      DB_PASSWORD: ${MARIADB_PASSWORD}
+    depends_on:
+      db:
+        condition: service_healthy
+    logging: *default-logging
+
+  db:
+    image: mariadb:11
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD}
+      MARIADB_DATABASE: ${MARIADB_DATABASE}
+      MARIADB_USER: ${MARIADB_USER}
+      MARIADB_PASSWORD: ${MARIADB_PASSWORD}
+    volumes:
+      - mariadb-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    logging: *default-logging
+
+  # HTTPS 인증서 발급·갱신용 (필요할 때만 docker compose run으로 실행)
+  certbot:
+    image: certbot/certbot:v3.0.1
+    profiles: ["certbot"]
+    volumes:
+      - ./certbot/www:/var/www/certbot
+      - ./certbot/conf:/etc/letsencrypt
+
+volumes:
+  mariadb-data:
